@@ -2,6 +2,9 @@ package ie.setu.model
 
 import ie.setu.addNote
 import ie.setu.listNotes
+import ie.setu.deleteNote
+import ie.setu.updateNote
+
 
 data class Note(
     var id: Int,
@@ -37,8 +40,8 @@ fun runMenu(){
         when(input) {
             1 -> addNote()
             2 -> listNotes()
-            3 -> println("Update note will be coded here")
-            4 -> println("Delete note will be coded here")
+            3 -> updateNote()
+            4 -> deleteNote()
             -1 -> println("Exiting App")
             else -> println("Invalid Option")
         }
