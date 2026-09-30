@@ -45,10 +45,10 @@ fun runMenu(){
             2 -> listNotes()
             3 -> updateNote()
             4 -> deleteNote()
-            -1 -> println("Exiting App")
+            0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
-    } while (input != -1)
+    } while (input != 0)
 }
 
 fun addNote(){
