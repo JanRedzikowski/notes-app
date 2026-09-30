@@ -4,10 +4,17 @@ import ie.setu.model.Note
 import ie.setu.service.NoteService
 import ie.setu.utils.UserInput
 import ie.setu.utils.readNextInt
+import io.github.oshai.kotlinlogging.KotlinLogging
+
 
 val noteService = NoteService()
 
+private val logger = KotlinLogging.logger {}
+
+
 fun main(){
+    logger.info {"Notes App Started"}
+    logger.info {"Notes App Stopped"}
     runMenu()
 }
 
