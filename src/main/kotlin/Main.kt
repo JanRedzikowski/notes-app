@@ -58,8 +58,7 @@ fun addNote(){
     print("Body: ")
     val body = readlnOrNull() ?: ""
 
-    print("Priority (1-5): ")
-    val priority = readlnOrNull()?.toIntOrNull() ?: 1
+    val priority = readNextInt("Priority (1-5): ")
 
     print("Category: ")
     val category = readlnOrNull() ?: ""
@@ -84,7 +83,7 @@ fun deleteNote() {
     }
 }
 
-fun updateNote(){
+fun updateNote() {
     print("Enter ID to update: ")
     val id = readln().toInt()
 
@@ -94,42 +93,43 @@ fun updateNote(){
     print("Body: ")
     val body = readlnOrNull() ?: ""
 
-    print("Priority (1-5): ")
-    val priority = readlnOrNull()?.toIntOrNull() ?: 1
+    val priority = readNextInt("Priority (1-5): ")
 
     print("Category: ")
-    val category = readlnOrNull() ?:""
+    val category = readlnOrNull() ?: ""
 
     print("Is archived (y/n): ")
-    val isArchived = when (readlnOrNull()?.lowercase()){
-        "y", "yes" -> true
-        else -> false
-    }
-
-    val updated = Note(id, title, body, priority, category, isArchived)
-
-    if (noteService.updateNote(id, updated)) {
-        println("Updated")
-    } else {
-        println("Not Found")
-    }
-
-    fun readNextLine(prompt: String = ""): String {
-        print(prompt)
-        return readln()
-    }
-
-    fun readNextChar(prompt: String = ""): Char {
-        while (true) {
-            print(prompt)
-            val input = readln().trim()
-
-            if (input.length == 1) {
-                return input[0]
-            }
+    fun readNextBoolean(): Boolean {
+        return when (readlnOrNull()?.lowercase()) {
+            "y", "yes", "true" -> true
+            else -> false
         }
 
-        println("Please enter exactly one character!")
+        val updated = Note(id, title, body, priority, category, readNextBoolean())
+
+        if (noteService.updateNote(id, updated)) {
+            println("Updated")
+        } else {
+            println("Not Found")
+        }
+
+        fun readNextLine(prompt: String = ""): String {
+            print(prompt)
+            return readln()
+        }
+
+        fun readNextChar(prompt: String = ""): Char {
+            while (true) {
+                print(prompt)
+                val input = readln().trim()
+
+                if (input.length == 1) {
+                    return input[0]
+                }
+            }
+
+            println("Please enter exactly one character!")
+        }
     }
 }
 

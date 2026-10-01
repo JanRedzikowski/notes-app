@@ -1,10 +1,5 @@
 package ie.setu.model
 
-import ie.setu.addNote
-import ie.setu.deleteNote
-import ie.setu.listNotes
-import ie.setu.updateNote
-import ie.setu.utils.UserInput
 
 data class Note(
     var id: Int,
@@ -13,6 +8,16 @@ data class Note(
     var priority: Int,
     var category: String,
     var isArchived: Boolean
-)
+) {
+    override fun toString(): String {
+        return """
+            Title: $title
+            Body: $body
+            Priority: $priority
+            Category: $category
+            Archived: $isArchived
+        """.trimIndent()
+    }
+}
 
 
