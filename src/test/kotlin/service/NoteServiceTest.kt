@@ -157,4 +157,63 @@ class DeleteNotes{
         assertTrue(populatedNoteService.getNotes().any { it.id == 3 })
     }
 
+
+    @Nested
+    inner class UpdateNotes{
+
+        @Test
+        fun `updating an existing note returns true`() {
+            val updated = Note(1, "Updated Title", "Updated Body", 5, "Work", true)
+            assertTrue(populatedNoteService.updateNote(1, updated))
+        }
+
+        @Test
+        fun `updating a non existing note returns false`() {
+            val updated = Note(999, "Updated Title", "Updated Body", 5, "Work", false)
+            assertFalse(populatedNoteService.updateNote(999, updated))
+        }
+
+        @Test
+        fun `updating in an empty service returns false`() {
+            val updated = Note(1, "Updated Title", "Updated Body", 5, "Work", false)
+            assertFalse(emptyNoteService.updateNote(1, updated))
+        }
+
+        @Test
+        fun `updating a note changes its stored values`() {
+            val updated = Note(1, "Updated Title", "Updated Body", 5, "Personal", true)
+
+            populatedNoteService.updateNote(1, updated)
+
+            val retrieved = populatedNoteService.getNotes()[1]
+
+            assertEquals("Updated Title", retrieved.title)
+            assertEquals("Updated Body", retrieved.body)
+            assertEquals(5, retrieved.priority)
+            assertEquals("Personal", retrieved.category)
+            assertTrue(retrieved.isArchived)
+        }
+
+        @Test
+        fun `updating a note does not change the number of notes`() {
+            val sizeBefore = populatedNoteService.getNotes().size
+
+            val updated = Note(1, "Updated Title", "Updated Body", 5, "Personal", true)
+            populatedNoteService.updateNote(1, updated)
+
+            assertEquals(sizeBefore, populatedNoteService.getNotes().size)
+        }
+
+        @Test
+        fun `updating an existing note preserves its id`() {
+            val updated = Note(99, "Updated Title", "Updated Body", 5, "Work", false)
+
+            populatedNoteService.updateNote(1, updated)
+
+            assertEquals(1, populatedNoteService.getNotes()[1].id)
+        }
+
+    }
+
+
 }
