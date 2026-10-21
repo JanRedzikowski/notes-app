@@ -33,7 +33,7 @@ class NoteServiceTest {
     }
 
     @Test
-    fun `add note to an populated service increases size correctly`(){
+    fun `add note to an populated service increases size correctly`() {
         val populatedNoteService = NoteService()
         val note1 = Note(0, "Test1", "Body1", 1, "Work", false)
         val note2 = Note(0, "Test2", "Body2", 2, "Work", false)
@@ -50,7 +50,7 @@ class NoteServiceTest {
     }
 
     @Test
-    fun `add note stores correct values`(){
+    fun `add note stores correct values`() {
         val emptyNoteService = NoteService()
         val note1 = Note(0, "Test1", "Body1", 1, "Work", false)
         emptyNoteService.addNote(note1)
@@ -67,7 +67,7 @@ class NoteServiceTest {
     }
 
     @Test
-    fun `add note sets isArchived to false`(){
+    fun `add note sets isArchived to false`() {
         val emptyNoteService = NoteService()
         val note1 = Note(0, "Test1", "Body1", 1, "Work", false)
         val note2 = Note(0, "Test2", "Body2", 2, "Work", false)
@@ -88,21 +88,73 @@ class NoteServiceTest {
         assertEquals(2, populatedNoteService.getNotes()[2].id)
         assertEquals(3, populatedNoteService.getNotes()[3].id)
     }
-
-
-   @Nested
-   inner class GetNotes{
-
-    @Test
-    fun `getNotes returns an empty list when service is empty`() {
-        assertTrue(emptyNoteService.getNotes().isEmpty())
-    }
-
-    @Test
-    fun `getNotes returns all notes when service is populated`() {
-        val notes = populatedNoteService.getNotes()
-        assertEquals(4, notes.size)
-    }
 }
+
+    @Nested
+    class GetNotes{
+
+        private lateinit var emptyNoteService: NoteService
+        private lateinit var populatedNoteService: NoteService
+        private lateinit var note1: Note
+        private lateinit var note2: Note
+        private lateinit var note3: Note
+        private lateinit var note4: Note
+
+        @Test
+        fun `getNotes returns an empty list when service is empty`() {
+            assertTrue(emptyNoteService.getNotes().isEmpty())
+        }
+
+        @Test
+        fun `getNotes returns all notes when service is populated`() {
+            val notes = populatedNoteService.getNotes()
+            assertEquals(4, notes.size)
+        }
+
+    }
+@Nested
+class DeleteNotes{
+
+    private lateinit var emptyNoteService: NoteService
+    private lateinit var populatedNoteService: NoteService
+    private lateinit var note1: Note
+    private lateinit var note2: Note
+    private lateinit var note3: Note
+    private lateinit var note4: Note
+    @Test
+    fun `deleting an existing note returns true`() {
+        assertTrue(populatedNoteService.deleteNote(1))
+    }
+
+    @Test
+    fun `deleting a non-existent note returns false`() {
+        assertFalse(populatedNoteService.deleteNote(5))
+    }
+
+    @Test
+    fun `deleting from an empty service returns false`() {
+        assertFalse(emptyNoteService.deleteNote(1))
+    }
+
+    @Test
+    fun `deleting an existing note reduces the number of notes by one`() {
+        val sizeBefore = populatedNoteService.getNotes().size
+        populatedNoteService.deleteNote(3)
+        assertEquals(sizeBefore - 1, populatedNoteService.getNotes().size)
+    }
+
+    @Test
+    fun `deleting a note removes the correct note`() {
+        populatedNoteService.deleteNote(1)
+        assertFalse(populatedNoteService.getNotes().any { it.id == 1 })
+    }
+
+    @Test
+    fun `deleting one note does not remove other notes`() {
+        populatedNoteService.deleteNote(1)
+        assertTrue(populatedNoteService.getNotes().any { it.id == 0 })
+        assertTrue(populatedNoteService.getNotes().any { it.id == 2 })
+        assertTrue(populatedNoteService.getNotes().any { it.id == 3 })
+    }
 
 }
