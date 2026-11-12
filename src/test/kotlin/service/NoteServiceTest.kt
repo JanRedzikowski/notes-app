@@ -3,6 +3,7 @@ package service
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.*
 import  ie.setu.model.Note
+import ie.setu.listNotes
 import  ie.setu.service.NoteService
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
@@ -17,11 +18,21 @@ class NoteServiceTest {
 
     @BeforeEach
     fun setUp() {
+        emptyNoteService = NoteService()
+        populatedNoteService = NoteService()
+
         note1 = Note(0, "Test1", "Body1", 1, "Work", false)
         note2 = Note(0, "Test2", "Body2", 2, "Work", true)
         note3 = Note(0, "Test3", "Body3", 3, "Work", false)
         note4 = Note(0, "Test4", "Body4", 4, "Work", true)
+
+        populatedNoteService.addNote(note1)
+        populatedNoteService.addNote(note2)
+        populatedNoteService.addNote(note3)
+        populatedNoteService.addNote(note4)
+
     }
+
 
     @Test
     fun `add note to an empty service increases size correctly`() {
@@ -88,17 +99,11 @@ class NoteServiceTest {
         assertEquals(2, populatedNoteService.getNotes()[2].id)
         assertEquals(3, populatedNoteService.getNotes()[3].id)
     }
-}
+
 
     @Nested
-    class GetNotes{
+    inner class GetNotes {
 
-        private lateinit var emptyNoteService: NoteService
-        private lateinit var populatedNoteService: NoteService
-        private lateinit var note1: Note
-        private lateinit var note2: Note
-        private lateinit var note3: Note
-        private lateinit var note4: Note
 
         @Test
         fun `getNotes returns an empty list when service is empty`() {
@@ -109,111 +114,160 @@ class NoteServiceTest {
         fun `getNotes returns all notes when service is populated`() {
             val notes = populatedNoteService.getNotes()
             assertEquals(4, notes.size)
+
         }
 
-    }
-@Nested
-class DeleteNotes{
-
-    private lateinit var emptyNoteService: NoteService
-    private lateinit var populatedNoteService: NoteService
-    private lateinit var note1: Note
-    private lateinit var note2: Note
-    private lateinit var note3: Note
-    private lateinit var note4: Note
-    @Test
-    fun `deleting an existing note returns true`() {
-        assertTrue(populatedNoteService.deleteNote(1))
-    }
-
-    @Test
-    fun `deleting a non-existent note returns false`() {
-        assertFalse(populatedNoteService.deleteNote(5))
-    }
-
-    @Test
-    fun `deleting from an empty service returns false`() {
-        assertFalse(emptyNoteService.deleteNote(1))
-    }
-
-    @Test
-    fun `deleting an existing note reduces the number of notes by one`() {
-        val sizeBefore = populatedNoteService.getNotes().size
-        populatedNoteService.deleteNote(3)
-        assertEquals(sizeBefore - 1, populatedNoteService.getNotes().size)
-    }
-
-    @Test
-    fun `deleting a note removes the correct note`() {
-        populatedNoteService.deleteNote(1)
-        assertFalse(populatedNoteService.getNotes().any { it.id == 1 })
-    }
-
-    @Test
-    fun `deleting one note does not remove other notes`() {
-        populatedNoteService.deleteNote(1)
-        assertTrue(populatedNoteService.getNotes().any { it.id == 0 })
-        assertTrue(populatedNoteService.getNotes().any { it.id == 2 })
-        assertTrue(populatedNoteService.getNotes().any { it.id == 3 })
-    }
-
-
-    @Nested
-    inner class UpdateNotes{
 
         @Test
-        fun `updating an existing note returns true`() {
-            val updated = Note(1, "Updated Title", "Updated Body", 5, "Work", true)
-            assertTrue(populatedNoteService.updateNote(1, updated))
+        fun `getActiveNotes returns only non archived notes`() {
+            populatedNoteService.archiveNote(note1.id)
+            populatedNoteService.archiveNote(note3.id)
+
+            val activeList = populatedNoteService.getActiveNotes()
+
+            assertEquals(2, activeList.size)
+            assertTrue(activeList.all { !it.isArchived })
         }
 
         @Test
-        fun `updating a non existing note returns false`() {
-            val updated = Note(999, "Updated Title", "Updated Body", 5, "Work", false)
-            assertFalse(populatedNoteService.updateNote(999, updated))
+        fun `getActiveNotes returns empty list when no notes are stored`() {
+            val activeList = emptyNoteService.getActiveNotes()
+            assertTrue(activeList.isEmpty())
         }
 
         @Test
-        fun `updating in an empty service returns false`() {
-            val updated = Note(1, "Updated Title", "Updated Body", 5, "Work", false)
-            assertFalse(emptyNoteService.updateNote(1, updated))
+        fun `getActiveNotes returns empty list when all notes are archived`() {
+            populatedNoteService.archiveNote(note1.id)
+            populatedNoteService.archiveNote(note2.id)
+            populatedNoteService.archiveNote(note3.id)
+            populatedNoteService.archiveNote(note4.id)
+
+            val activeList = populatedNoteService.getActiveNotes()
+
+            assertTrue(activeList.isEmpty())
         }
 
         @Test
-        fun `updating a note changes its stored values`() {
-            val updated = Note(1, "Updated Title", "Updated Body", 5, "Personal", true)
+        fun `getActiveNotes returns all notes when none are archived`() {
+            val activeList = populatedNoteService.getActiveNotes()
 
-            populatedNoteService.updateNote(1, updated)
-
-            val retrieved = populatedNoteService.getNotes()[1]
-
-            assertEquals("Updated Title", retrieved.title)
-            assertEquals("Updated Body", retrieved.body)
-            assertEquals(5, retrieved.priority)
-            assertEquals("Personal", retrieved.category)
-            assertTrue(retrieved.isArchived)
+            assertEquals(4, activeList.size)
+            assertTrue(activeList.none { it.isArchived })
         }
 
         @Test
-        fun `updating a note does not change the number of notes`() {
-            val sizeBefore = populatedNoteService.getNotes().size
+        fun `getActiveNotes preserves correct count and content`() {
+            populatedNoteService.archiveNote(note2.id)
 
-            val updated = Note(1, "Updated Title", "Updated Body", 5, "Personal", true)
-            populatedNoteService.updateNote(1, updated)
+            val activeList = populatedNoteService.getActiveNotes()
 
-            assertEquals(sizeBefore, populatedNoteService.getNotes().size)
+            assertEquals(3, activeList.size)
+            assertTrue(activeList.all { !it.isArchived })
+
+            // Assert: correct notes are present
+            assertTrue(activeList.contains(note1))
+            assertTrue(activeList.contains(note3))
+            assertTrue(activeList.contains(note4))
+
         }
 
-        @Test
-        fun `updating an existing note preserves its id`() {
-            val updated = Note(99, "Updated Title", "Updated Body", 5, "Work", false)
 
-            populatedNoteService.updateNote(1, updated)
+        @Nested
+        inner class DeleteNotes {
 
-            assertEquals(1, populatedNoteService.getNotes()[1].id)
+            @Test
+            fun `deleting an existing note returns true`() {
+                assertTrue(populatedNoteService.deleteNote(1))
+            }
+
+            @Test
+            fun `deleting a non-existent note returns false`() {
+                assertFalse(populatedNoteService.deleteNote(5))
+            }
+
+            @Test
+            fun `deleting from an empty service returns false`() {
+                assertFalse(emptyNoteService.deleteNote(1))
+            }
+
+            @Test
+            fun `deleting an existing note reduces the number of notes by one`() {
+                val sizeBefore = populatedNoteService.getNotes().size
+                populatedNoteService.deleteNote(3)
+                assertEquals(sizeBefore - 1, populatedNoteService.getNotes().size)
+            }
+
+            @Test
+            fun `deleting a note removes the correct note`() {
+                populatedNoteService.deleteNote(1)
+                assertFalse(populatedNoteService.getNotes().any { it.id == 1 })
+            }
+
+            @Test
+            fun `deleting one note does not remove other notes`() {
+                populatedNoteService.deleteNote(1)
+                assertTrue(populatedNoteService.getNotes().any { it.id == 0 })
+                assertTrue(populatedNoteService.getNotes().any { it.id == 2 })
+                assertTrue(populatedNoteService.getNotes().any { it.id == 3 })
+            }
+
+
+            @Nested
+            inner class UpdateNotes {
+
+                @Test
+                fun `updating an existing note returns true`() {
+                    val updated = Note(1, "Updated Title", "Updated Body", 5, "Work", true)
+                    assertTrue(populatedNoteService.updateNote(1, updated))
+                }
+
+                @Test
+                fun `updating a non existing note returns false`() {
+                    val updated = Note(999, "Updated Title", "Updated Body", 5, "Work", false)
+                    assertFalse(populatedNoteService.updateNote(999, updated))
+                }
+
+                @Test
+                fun `updating in an empty service returns false`() {
+                    val updated = Note(1, "Updated Title", "Updated Body", 5, "Work", false)
+                    assertFalse(emptyNoteService.updateNote(1, updated))
+                }
+
+                @Test
+                fun `updating a note changes its stored values`() {
+                    val updated = Note(1, "Updated Title", "Updated Body", 5, "Personal", true)
+
+                    populatedNoteService.updateNote(1, updated)
+
+                    val retrieved = populatedNoteService.getNotes()[1]
+
+                    assertEquals("Updated Title", retrieved.title)
+                    assertEquals("Updated Body", retrieved.body)
+                    assertEquals(5, retrieved.priority)
+                    assertEquals("Personal", retrieved.category)
+                    assertTrue(retrieved.isArchived)
+                }
+
+                @Test
+                fun `updating a note does not change the number of notes`() {
+                    val sizeBefore = populatedNoteService.getNotes().size
+
+                    val updated = Note(1, "Updated Title", "Updated Body", 5, "Personal", true)
+                    populatedNoteService.updateNote(1, updated)
+
+                    assertEquals(sizeBefore, populatedNoteService.getNotes().size)
+                }
+
+                @Test
+                fun `updating an existing note preserves its id`() {
+                    val updated = Note(99, "Updated Title", "Updated Body", 5, "Work", false)
+
+                    populatedNoteService.updateNote(1, updated)
+
+                    assertEquals(1, populatedNoteService.getNotes()[1].id)
+                }
+
+            }
         }
-
     }
-
-
 }
