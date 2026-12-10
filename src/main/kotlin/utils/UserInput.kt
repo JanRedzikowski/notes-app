@@ -1,7 +1,6 @@
 package ie.setu.utils
 
-class UserInput {
-}
+class UserInput
 
 fun readNextInt(prompt: String = ""): Int {
     while (true) {
