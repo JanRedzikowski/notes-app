@@ -1,7 +1,6 @@
 package ie.setu.service
 
 import ie.setu.model.Note
-import kotlin.text.category
 
 class NoteService {
 
@@ -19,10 +18,6 @@ class NoteService {
         return notes
     }
 
-    fun getActiveNotes(): List<Note> {
-        return notes.filter { !it.isArchived }
-    }
-
     fun deleteNote(id: Int): Boolean {
         return notes.removeIf { it.id == id }
     }
@@ -30,12 +25,16 @@ class NoteService {
     fun updateNote(id: Int, updated: Note): Boolean {
         val index = notes.indexOfFirst { it.id == id }
         if (index != -1) {
-            updated.id = id
-            notes[index] = updated
+            notes[index] = updated.copy(id = id)
             return true
         }
         return false
     }
+    fun findNoteById(id: Int): Note? {
+        return notes.find { it.id == id }
+    }
+
+    fun numberOfNotes(): Int = notes.size
 
     fun archiveNote(id: Int): Boolean {
         for (note in notes) {
@@ -47,68 +46,80 @@ class NoteService {
         return false
     }
 
-    fun findNoteById(id: Int): Note? {
-        return notes.find { it.id == id }
-    }
-
-    fun numberOfNotes(): Int {
-        return notes.size
-    }
-
-    fun numberOfArchivedNotes(): Int {
-        var count = 0
-
-        for (note in notes) {
-            if (note.isArchived) {
-                count++
-            }
-        }
-
-        return count
-    }
-
     fun numberOfActiveNotes(): Int {
         var count = 0
-
         for (note in notes) {
             if (!note.isArchived) {
                 count++
             }
         }
+        return count
+    }
 
+    fun numberOfArchivedNotes(): Int {
+        var count = 0
+        for (note in notes) {
+            if (note.isArchived) {
+                count++
+            }
+        }
         return count
     }
 
     fun numberOfNotesByCategory(category: String): Int {
         var count = 0
-
         for (note in notes) {
             if (note.category == category) {
                 count++
             }
         }
-
         return count
     }
 
     fun numberOfNotesByPriority(priority: Int): Int {
         var count = 0
-
         for (note in notes) {
             if (note.priority == priority) {
                 count++
             }
         }
-
         return count
     }
 
+    fun getActiveNotes(): List<Note> {
+        val result = ArrayList<Note>()
+        for (note in notes) {
+            if (!note.isArchived) {
+                result.add(note)
+            }
+        }
+        return result
+    }
 
     fun getNotesByCategory(category: String): List<Note> {
         val result = ArrayList<Note>()
-
         for (note in notes) {
-            if (note.category.equals(category, ignoreCase = true)){
+            if (note.category.equals(category, ignoreCase = true)) {
+                result.add(note)
+            }
+        }
+        return result
+    }
+
+    fun getArchivedNotes(): List<Note> {
+        val result = ArrayList<Note>()
+        for (note in notes) {
+            if (note.isArchived) {
+                result.add(note)
+            }
+        }
+        return result
+    }
+
+    fun getNotesByPriority(priority: Int): List<Note> {
+        val result = ArrayList<Note>()
+        for (note in notes) {
+            if (note.priority == priority) {
                 result.add(note)
             }
         }
