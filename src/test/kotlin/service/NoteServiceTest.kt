@@ -157,4 +157,55 @@ class NoteServiceTest {
             assertNull(empty.findNoteById(0))
         }
     }
+
+    @Nested
+    inner class CountNotes {
+        @Test
+        fun `empty counts are zero`() {
+            assertEquals(0, empty.numberOfNotes())
+            assertEquals(0, empty.numberOfActiveNotes())
+            assertEquals(0, empty.numberOfArchivedNotes())
+            assertEquals(0, empty.numberOfNotesByCategory("Work"))
+            assertEquals(0, empty.numberOfNotesByPriority(1))
+        }
+
+        @Test
+        fun `archiving moves a note from active to archived`() {
+            assertTrue(populated.archiveNote(1))
+            assertEquals(4, populated.numberOfNotes())
+            assertEquals(3, populated.numberOfActiveNotes())
+            assertEquals(1, populated.numberOfArchivedNotes())
+        }
+
+        @Test
+        fun `category counts include archived notes`() {
+            populated.archiveNote(1)
+            assertEquals(2, populated.numberOfNotesByCategory("Work"))
+            assertEquals(0, populated.numberOfNotesByCategory("Missing"))
+        }
+
+        @Test
+        fun `priority counts include archived notes`() {
+            populated.archiveNote(0)
+            assertEquals(2, populated.numberOfNotesByPriority(1))
+            assertEquals(0, populated.numberOfNotesByPriority(5))
+        }
+    }
+
+    @Nested
+    inner class ArchiveNotes {
+        @Test
+        fun `archiving an active note changes its stored status`() {
+            assertTrue(populated.archiveNote(1))
+            assertTrue(requireNotNull(populated.findNoteById(1)).isArchived)
+        }
+
+        @Test
+        fun `unknown and already archived IDs return false`() {
+            assertFalse(empty.archiveNote(0))
+            assertFalse(populated.archiveNote(99))
+            assertTrue(populated.archiveNote(1))
+            assertFalse(populated.archiveNote(1))
+        }
+    }
 }

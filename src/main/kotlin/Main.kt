@@ -2,7 +2,6 @@ package ie.setu
 
 import ie.setu.model.Note
 import ie.setu.service.NoteService
-import ie.setu.utils.UserInput
 import ie.setu.utils.readNextInt
 import io.github.oshai.kotlinlogging.KotlinLogging
 
@@ -14,8 +13,8 @@ private val logger = KotlinLogging.logger {}
 
 fun main(){
     logger.info {"Notes App Started"}
-    logger.info {"Notes App Stopped"}
     runMenu()
+    logger.info {"Notes App Stopped"}
 }
 
 fun mainMenu(): Int{
@@ -28,6 +27,8 @@ fun mainMenu(): Int{
          > |   2) List all notes            |
          > |   3) Update a note             |
          > |   4) Delete a note             |
+         > |   5) Archive a note            |
+         > |   6) Show note counts          |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -45,6 +46,8 @@ fun runMenu(){
             2 -> listNotes()
             3 -> updateNote()
             4 -> deleteNote()
+            5 -> archiveNote()
+            6 -> showNoteCounts()
             0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
@@ -69,7 +72,9 @@ fun addNote(){
 }
 
 fun listNotes(){
-    println(noteService.getNotes())
+    for (note in noteService.getNotes()) {
+        println("ID: ${note.id}\n$note")
+    }
 }
 
 fun deleteNote() {
@@ -99,37 +104,18 @@ fun updateNote() {
     val category = readlnOrNull() ?: ""
 
     print("Is archived (y/n): ")
-    fun readNextBoolean(): Boolean {
-        return when (readlnOrNull()?.lowercase()) {
-            "y", "yes", "true" -> true
-            else -> false
-        }
-
-        val updated = Note(id, title, body, priority, category, readNextBoolean())
-
-        if (noteService.updateNote(id, updated)) {
-            println("Updated")
-        } else {
-            println("Not Found")
-        }
-
-        fun readNextLine(prompt: String = ""): String {
-            print(prompt)
-            return readln()
-        }
-
-        fun readNextChar(prompt: String = ""): Char {
-            while (true) {
-                print(prompt)
-                val input = readln().trim()
-
-                if (input.length == 1) {
-                    return input[0]
-                }
-            }
-
-            println("Please enter exactly one character!")
-        }
-    }
+    val archived = readlnOrNull()?.trim()?.lowercase() in listOf("y", "yes", "true")
+    val updated = Note(id, title, body, priority, category, archived)
+    println(if (noteService.updateNote(id, updated)) "Updated" else "Not found")
 }
 
+fun archiveNote() {
+    val id = readNextInt("Enter ID to archive: ")
+    println(if (noteService.archiveNote(id)) "Archived" else "Note missing or already archived")
+}
+
+fun showNoteCounts() {
+    println("Total: ${noteService.numberOfNotes()}")
+    println("Active: ${noteService.numberOfActiveNotes()}")
+    println("Archived: ${noteService.numberOfArchivedNotes()}")
+}

@@ -8,7 +8,9 @@ A simple console application for creating and managing notes, written in Kotlin.
 - List all notes
 - Update an existing note
 - Delete a note
-- Mark notes as archived
+- Archive active notes by ID
+- Look up notes by ID in the service
+- Count total, active and archived notes, and count by category or priority in the service
 
 ## Note Structure
 
@@ -25,7 +27,7 @@ Each note contains:
 
 ## Requirements
 
-- JDK 17 or later
+- JDK 25
 - Kotlin
 - Gradle (wrapper included)
 
@@ -34,17 +36,15 @@ Each note contains:
 1. Clone the repository:
 
 ```bash
-   git clone https://github.com/<your-username>/<your-repo>.git
-   cd <your-repo>
+   git clone https://github.com/JanRedzikowski/notes-app.git
+   cd notes-app
 ```
 
-2. Build and run:
+2. Run `Main.kt` in IntelliJ.
 
-```bash
-   ./gradlew run
-```
+## Tests
 
-   (On Windows use `gradlew.bat run`.)
+Run `./gradlew test` (`gradlew.bat test` on Windows). The JUnit 5 suite covers adding, listing, deleting, updating, finding, counting, and archiving notes.
 
 ## Usage
 
@@ -54,6 +54,8 @@ When the app starts, a menu is shown. Enter the number for the action you want:
 2. List notes
 3. Update a note
 4. Delete a note
+5. Archive a note
+6. Show note counts
 0. Exit
 
 ## Project Structure
