@@ -41,13 +41,13 @@ class NoteServiceTest {
         @Test
         fun `adding a note stores its fields`() {
             empty.addNote(note())
-            assertEquals(note().copy(id = 0, isArchived = false), empty.getNotes()[0])
+            assertEquals(note().copy(id = 0, isArchived = false), empty.findNoteById(0))
         }
 
         @Test
         fun `new notes are active`() {
             empty.addNote(note())
-            assertFalse(empty.getNotes()[0].isArchived)
+            assertFalse(requireNotNull(empty.findNoteById(0)).isArchived)
         }
 
         @Test
@@ -126,7 +126,7 @@ class NoteServiceTest {
         fun `updating replaces the stored values`() {
             val updated = Note(1, "Updated", "New body", 5, "Social", true)
             populated.updateNote(1, updated)
-            assertEquals(updated, populated.getNotes()[1])
+            assertEquals(updated, populated.findNoteById(1))
         }
 
         @Test
@@ -138,7 +138,23 @@ class NoteServiceTest {
         @Test
         fun `updating preserves the original ID`() {
             populated.updateNote(1, note())
-            assertEquals(1, populated.getNotes()[1].id)
+            assertNotNull(populated.findNoteById(1))
+            assertNull(populated.findNoteById(99))
+        }
+    }
+
+    @Nested
+    inner class FindNotes {
+        @Test
+        fun `find uses IDs after a deletion`() {
+            populated.deleteNote(1)
+            assertEquals("Title", populated.findNoteById(2)?.title)
+        }
+
+        @Test
+        fun `a missing ID returns null`() {
+            assertNull(populated.findNoteById(99))
+            assertNull(empty.findNoteById(0))
         }
     }
 }
