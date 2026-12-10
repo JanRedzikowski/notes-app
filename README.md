@@ -52,6 +52,29 @@ Each note contains:
 
 Run `./gradlew test` (`gradlew.bat test` on Windows). The JUnit 5 suite covers adding, listing, deleting, updating, finding, counting, archiving notes, filtered reports, and JSON/XML round trips.
 
+## Gradle lab
+
+Use `gradlew.bat` in Windows PowerShell or `./gradlew` on macOS and Linux.
+
+| Task | Result |
+| --- | --- |
+| `clean` | Removes the generated `build/` directory |
+| `assemble` | Builds the archives in `build/libs/` |
+| `test` | Runs JUnit and generates the [test report](build/reports/tests/test/index.html), XML in `build/test-results/test/`, and [JaCoCo coverage](build/reports/jacoco/test/html/index.html) |
+| `check` | Runs automated verification, including tests and lint |
+| `dokkaGeneratePublicationHtml` | Builds the [KDoc site](build/dokka/html/index.html) |
+| `ktlintCheck` | Checks Kotlin formatting and reports findings under `build/reports/ktlint/` |
+| `ktlintFormat` | Applies formatting fixes where possible |
+
+From the repository root, build and run the standalone JAR with JDK 25:
+
+```powershell
+.\gradlew.bat assemble
+java -jar build/libs/notes-app-1.0.jar
+```
+
+The generated `build/classes/` folder contains compiled JVM bytecode. The `build/kotlin/` folder contains Kotlin compiler task outputs and caches.
+
 ## Usage
 
 When the app starts, a menu is shown. Enter the number for the action you want:

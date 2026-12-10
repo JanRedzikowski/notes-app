@@ -4,6 +4,12 @@ import ie.setu.model.Note
 
 import ie.setu.persistence.Serializer
 
+/**
+ * Manages notes, reports, and ID-based lookup for a single collection.
+ *
+ * @constructor Creates an empty note collection.
+ * @property serializer Reads and writes saved notes when persistence is needed.
+ */
 class NoteService(private val serializer: Serializer? = null) {
 
     private var notes = ArrayList<Note>()
@@ -14,6 +20,11 @@ class NoteService(private val serializer: Serializer? = null) {
         return nextId++.toInt()
     }
 
+    /**
+     * Adds [note] as active and assigns the next available ID.
+     *
+     * @param note The note to add. Its ID and archive flag are set by the service.
+     */
     fun addNote(note: Note) {
         note.id = getId()
         note.isArchived = false
@@ -36,6 +47,11 @@ class NoteService(private val serializer: Serializer? = null) {
         }
         return false
     }
+    /**
+     * Looks up a note using its stored [id].
+     *
+     * @return The matching note, or `null` when the ID is unknown.
+     */
     fun findNoteById(id: Int): Note? {
         return notes.find { it.id == id }
     }
@@ -86,6 +102,11 @@ class NoteService(private val serializer: Serializer? = null) {
         checkNotNull(serializer) { "No serializer configured" }.write(notes.toTypedArray())
     }
 
+    /**
+     * Replaces the current notes with valid saved notes and advances the next ID.
+     *
+     * @throws IllegalArgumentException If a saved ID is negative or duplicated.
+     */
     fun load() {
         val loaded = checkNotNull(serializer) { "No serializer configured" }
             .read(Array<Note>::class.java)
