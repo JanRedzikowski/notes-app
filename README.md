@@ -5,10 +5,11 @@ A simple console application for creating and managing notes, written in Kotlin.
 ## Features
 
 - Add a new note with a title, body, priority, and category
-- List all notes
+- List all, active, or archived notes, or filter by category or priority. Each report shows its result count.
 - Update an existing note
 - Delete a note
-- Archive active notes by ID
+- Choose an active note by ID and archive it
+- Save and load notes as JSON or XML
 - Look up notes by ID in the service
 - Count total, active and archived notes, and count by category or priority in the service
 
@@ -44,7 +45,7 @@ Each note contains:
 
 ## Tests
 
-Run `./gradlew test` (`gradlew.bat test` on Windows). The JUnit 5 suite covers adding, listing, deleting, updating, finding, counting, and archiving notes.
+Run `./gradlew test` (`gradlew.bat test` on Windows). The JUnit 5 suite covers adding, listing, deleting, updating, finding, counting, archiving notes, filtered reports, and JSON/XML round trips.
 
 ## Usage
 
@@ -55,18 +56,20 @@ When the app starts, a menu is shown. Enter the number for the action you want:
 3. Update a note
 4. Delete a note
 5. Archive a note
-6. Show note counts
-0. Exit
+6. Save notes
+7. Load notes
+
+Enter `0` to exit. Saving writes `notes.json` in the working directory. Loading replaces the current list with the saved notes and preserves their IDs. To use XML, change the service setup in `Main.kt` to `NoteService(XMLSerializer(File("notes.xml")))`.
 
 ## Project Structure
 
 ```
-src/main/kotlin/ie/setu/
-├── Main.kt          # Menu and app entry point
-├── model/
-│   └── Note.kt      # Note data class
-└── utils/
-    └── UserInput.kt # Helpers for reading user input
+src/main/kotlin/
+├── Main.kt       # Console menus and app entry point
+├── model/       # Note data class
+├── persistence/ # JSON and XML serializers
+├── service/     # Note management and reports
+└── utils/       # Console input helpers
 ```
 
 ## Author
