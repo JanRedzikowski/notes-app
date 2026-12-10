@@ -70,6 +70,49 @@ class NoteServiceTest {
     }
 
     @Nested
+    inner class Reports {
+        @Test
+        fun `active report excludes archived notes`() {
+            populated.archiveNote(1)
+            assertEquals(listOf(0, 2, 3), populated.getActiveNotes().map { it.id })
+        }
+
+        @Test
+        fun `active report handles empty all active and all archived collections`() {
+            assertTrue(empty.getActiveNotes().isEmpty())
+            assertEquals(populated.getNotes(), populated.getActiveNotes())
+            for (note in populated.getNotes()) {
+                populated.archiveNote(note.id)
+            }
+            assertTrue(populated.getActiveNotes().isEmpty())
+        }
+
+        @Test
+        fun `archived report includes only archived notes`() {
+            assertTrue(empty.getArchivedNotes().isEmpty())
+            assertTrue(populated.getArchivedNotes().isEmpty())
+            populated.archiveNote(2)
+            assertEquals(listOf(2), populated.getArchivedNotes().map { it.id })
+        }
+
+        @Test
+        fun `category report ignores case and excludes other categories`() {
+            assertTrue(empty.getNotesByCategory("Work").isEmpty())
+            assertTrue(populated.getNotesByCategory("Missing").isEmpty())
+            assertEquals(listOf(2), populated.getNotesByCategory("home").map { it.id })
+            assertEquals(listOf(0, 1), populated.getNotesByCategory("WORK").map { it.id })
+        }
+
+        @Test
+        fun `priority report includes all matches including archived notes`() {
+            populated.archiveNote(2)
+            assertEquals(listOf(0, 2), populated.getNotesByPriority(1).map { it.id })
+            assertTrue(populated.getNotesByPriority(5).isEmpty())
+            assertTrue(empty.getNotesByPriority(1).isEmpty())
+        }
+    }
+
+    @Nested
     inner class DeleteNotes {
         @Test
         fun `deleting an existing note returns true`() {
