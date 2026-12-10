@@ -104,4 +104,41 @@ class NoteServiceTest {
             assertEquals(listOf(0, 2, 3), populated.getNotes().map { it.id })
         }
     }
+
+    @Nested
+    inner class UpdateNotes {
+        @Test
+        fun `updating an existing note returns true`() {
+            assertTrue(populated.updateNote(1, note()))
+        }
+
+        @Test
+        fun `updating an unknown note returns false`() {
+            assertFalse(populated.updateNote(99, note()))
+        }
+
+        @Test
+        fun `updating an empty service returns false`() {
+            assertFalse(empty.updateNote(0, note()))
+        }
+
+        @Test
+        fun `updating replaces the stored values`() {
+            val updated = Note(1, "Updated", "New body", 5, "Social", true)
+            populated.updateNote(1, updated)
+            assertEquals(updated, populated.getNotes()[1])
+        }
+
+        @Test
+        fun `updating keeps the size the same`() {
+            populated.updateNote(1, note())
+            assertEquals(4, populated.getNotes().size)
+        }
+
+        @Test
+        fun `updating preserves the original ID`() {
+            populated.updateNote(1, note())
+            assertEquals(1, populated.getNotes()[1].id)
+        }
+    }
 }

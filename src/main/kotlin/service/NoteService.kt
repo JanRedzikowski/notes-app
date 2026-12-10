@@ -25,10 +25,9 @@ class NoteService {
     fun updateNote(id: Int, updated: Note): Boolean {
         val index = notes.indexOfFirst { it.id == id }
         if (index != -1) {
-            notes[index] = updated
+            notes[index] = updated.copy(id = id)
             return true
         }
         return false
     }
 }
-
