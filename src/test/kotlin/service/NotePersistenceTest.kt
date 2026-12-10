@@ -1,6 +1,7 @@
 package service
 
 import ie.setu.model.Note
+import ie.setu.model.NoteStatus
 import ie.setu.persistence.JSONSerializer
 import ie.setu.persistence.Serializer
 import ie.setu.persistence.XMLSerializer
@@ -36,7 +37,7 @@ class NotePersistenceTest {
     fun `load preserves all fields and replaces in memory notes`(format: String) {
         val source = NoteService(serializer(format))
         source.addNote(note("First"))
-        source.addNote(note("Second"))
+        source.addNote(note("Second").copy(status = NoteStatus.DOING, tags = listOf("exam", "Kotlin")))
         source.archiveNote(1)
         source.store()
 
@@ -66,5 +67,21 @@ class NotePersistenceTest {
         loaded.addNote(note("Keep"))
         assertThrows(IllegalArgumentException::class.java) { loaded.load() }
         assertEquals(listOf("Keep"), loaded.getNotes().map { it.title })
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["xml", "json"])
+    fun `v3 notes load with default status and tags`(format: String) {
+        val file = directory.resolve("notes.$format").toFile()
+        file.writeText(
+            if (format == "json") """[{"id":7,"title":"Old note","body":"Body","priority":1,"category":"Home","archived":false}]"""
+            else """<Notes><item><id>7</id><title>Old note</title><body>Body</body><priority>1</priority><category>Home</category><archived>false</archived></item></Notes>"""
+        )
+        val loaded = NoteService(serializer(format))
+        loaded.load()
+        val note = requireNotNull(loaded.findNoteById(7))
+        assertEquals("Old note", note.title)
+        assertEquals(NoteStatus.TODO, note.status)
+        assertTrue(note.tags.isEmpty())
     }
 }

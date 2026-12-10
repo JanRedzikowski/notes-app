@@ -4,7 +4,8 @@ A simple console application for creating and managing notes, written in Kotlin.
 
 ## Features
 
-- Add a new note with a title, body, priority, and category
+- Add a note with a title, body, priority, category, status, and optional tags
+- Search titles and bodies using case-insensitive partial matching
 - List all, active, or archived notes, or filter by category or priority. Each report shows its result count.
 - Update an existing note
 - Delete a note
@@ -25,6 +26,8 @@ Each note contains:
 | priority   | Int     | Priority level of the note   |
 | category   | String  | Category the note belongs to |
 | isArchived | Boolean | Whether the note is archived |
+| status | NoteStatus | `TODO`, `DOING`, or `DONE` |
+| tags | List<String> | Optional labels |
 
 ## Requirements
 
@@ -58,8 +61,9 @@ When the app starts, a menu is shown. Enter the number for the action you want:
 5. Archive a note
 6. Save notes
 7. Load notes
+8. Search note contents
 
-Enter `0` to exit. Saving writes `notes.json` in the working directory. Loading replaces the current list with the saved notes and preserves their IDs. To use XML, change the service setup in `Main.kt` to `NoteService(XMLSerializer(File("notes.xml")))`.
+Enter `0` to exit. When adding or updating a note, pick a priority from 1–5 and a category from Home, College, Work, Social, or Hobbies. Enter tags as a comma-separated list. Older saved notes load with `TODO` and empty tags. Saving writes `notes.json` in the working directory. Loading replaces the current list with the saved notes and preserves their IDs. To use XML, change the service setup in `Main.kt` to `NoteService(XMLSerializer(File("notes.xml")))`.
 
 ## Project Structure
 
