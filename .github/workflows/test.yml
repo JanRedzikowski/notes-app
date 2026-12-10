@@ -20,3 +20,17 @@ jobs:
           grep -F 'Notes found: 1' <<< "$output"
           grep -F 'Title: Kotlin notes' <<< "$output"
           grep -F 'No notes found' <<< "$output"
+      - name: Check shared items across a console restart
+        run: |
+          app="$PWD/build/install/notes-app/bin/notes-app"
+          folder=$(mktemp -d)
+          cd "$folder"
+          printf '%s\n' 1 'Kotlin Assignment' Body 3 College TODO '' 1 'Weekly Tasks' Body 2 Home TODO '' 9 1 'Complete JUnit tests' 1 'Write README' 0 10 0 0 10 0 1 10 1 0 6 0 | bash "$app"
+          first=$(printf '%s\n' 7 11 0 0 | bash "$app")
+          second=$(printf '%s\n' 7 11 1 0 | bash "$app")
+          grep -F 'Kotlin Assignment' <<< "$first"
+          grep -F 'Complete JUnit tests' <<< "$first"
+          grep -F 'Write README' <<< "$first"
+          grep -F 'Weekly Tasks' <<< "$second"
+          grep -F 'Complete JUnit tests' <<< "$second"
+          if grep -F 'Write README' <<< "$second"; then exit 1; fi

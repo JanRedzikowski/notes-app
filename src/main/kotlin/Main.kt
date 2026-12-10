@@ -1,10 +1,10 @@
 package ie.setu
 
+import ie.setu.model.Item
 import ie.setu.model.Note
-import ie.setu.persistence.JSONSerializer
-import ie.setu.persistence.XMLSerializer
 import java.io.File
-import ie.setu.service.NoteService
+import ie.setu.service.NotesFormat
+import ie.setu.service.NotesWorkspace
 import ie.setu.utils.noteCategories
 import ie.setu.utils.parseCategory
 import ie.setu.utils.parsePriority
@@ -14,7 +14,9 @@ import ie.setu.utils.readNextInt
 import io.github.oshai.kotlinlogging.KotlinLogging
 
 
-val noteService = NoteService(JSONSerializer(File("notes.json")))
+private var workspace = NotesWorkspace(File("."), NotesFormat.JSON)
+private val noteService get() = workspace.notes
+private val itemService get() = workspace.items
 
 private val logger = KotlinLogging.logger {}
 
@@ -39,6 +41,9 @@ fun mainMenu(): Int{
          > |   6) Save notes                |
          > |   7) Load notes                |
          > |   8) Search note contents      |
+         > |   9) Item menu                 |
+         > |  10) Add an item to a note     |
+         > |  11) View items for a note     |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -60,6 +65,9 @@ fun runMenu(){
             6 -> save()
             7 -> load()
             8 -> searchNotes()
+            9 -> itemMenu()
+            10 -> addItemToNote()
+            11 -> viewItemsForNote()
             0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
@@ -120,7 +128,7 @@ fun deleteNote() {
     print("Enter ID to delete: ")
     val id = readln().toInt()
 
-    if (noteService.deleteNote(id)) {
+    if (workspace.deleteNote(id)) {
         println("Deleted")
     } else {
         println("Not found")
@@ -166,8 +174,8 @@ fun archiveNote() {
 
 fun save() {
     try {
-        noteService.store()
-        println("Notes saved")
+        workspace.store()
+        println("Notes, items and links saved")
     } catch (error: Exception) {
         System.err.println("Could not save notes: ${error.message}")
     }
@@ -175,8 +183,8 @@ fun save() {
 
 fun load() {
     try {
-        noteService.load()
-        println("Notes loaded")
+        workspace = workspace.load()
+        println("Notes, items and links loaded")
     } catch (error: Exception) {
         System.err.println("Could not load notes: ${error.message}")
     }
@@ -200,5 +208,84 @@ private fun <T : Any> readValidated(prompt: String, parse: (String) -> T?): T? {
         val value = parse(input)
         if (value != null) return value
         println("Invalid value. Please try again.")
+    }
+}
+
+fun itemMenu() {
+    while (true) {
+        println("""
+            ITEM MENU
+            1) Add an item
+            2) List all items
+            3) Search items
+            4) Item report
+            5) Complete an item
+            0) Back
+        """.trimIndent())
+        when (readNextInt("Item option: ")) {
+            1 -> {
+                print("Description: ")
+                val description = readlnOrNull()?.trim() ?: return
+                if (description.isEmpty()) {
+                    println("Description cannot be blank")
+                } else {
+                    val item = itemService.addItem(Item(description = description))
+                    println("Added item ${item.id}")
+                }
+            }
+            2 -> printItems(itemService.getItems())
+            3 -> {
+                print("Search description: ")
+                val query = readlnOrNull()?.trim() ?: return
+                if (query.isBlank()) println("Enter a search term")
+                else printItems(itemService.searchItemsByDescription(query))
+            }
+            4 -> {
+                println("ITEM REPORT")
+                println("Total Items: ${itemService.numberOfItems()}")
+                println("Completed Items: ${itemService.numberOfCompletedItems()}")
+                println("Incomplete Items: ${itemService.numberOfIncompleteItems()}")
+            }
+            5 -> {
+                val id = readNextInt("Item ID: ")
+                println(if (itemService.completeItem(id)) "Item completed" else "Item missing or already completed")
+            }
+            0 -> return
+            else -> println("Invalid option")
+        }
+    }
+}
+
+fun addItemToNote() {
+    val noteId = readNextInt("Note ID: ")
+    if (noteService.findNoteById(noteId) == null) {
+        println("Note not found")
+        return
+    }
+    val itemId = readNextInt("Item ID: ")
+    if (itemService.findItemById(itemId) == null) {
+        println("Item not found")
+        return
+    }
+    val added = workspace.noteItems.addItemToNote(noteId, itemId)
+    println(if (added) "Item linked to note" else "Item already linked to this note")
+}
+
+fun viewItemsForNote() {
+    val id = readNextInt("Note ID: ")
+    val note = noteService.findNoteById(id)
+    if (note == null) {
+        println("Note not found")
+        return
+    }
+    println(note.title)
+    printItems(workspace.noteItems.getItemIdsForNote(id).mapNotNull(itemService::findItemById))
+}
+
+private fun printItems(items: List<Item>) {
+    if (items.isEmpty()) println("No items found")
+    for (item in items) {
+        val status = if (item.isCompleted) "Completed" else "Incomplete"
+        println("${item.id} - ${item.description} [$status]")
     }
 }
