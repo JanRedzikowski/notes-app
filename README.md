@@ -10,7 +10,9 @@ A simple console application for creating and managing notes, written in Kotlin.
 - Update an existing note
 - Delete a note
 - Choose an active note by ID and archive it
-- Save and load notes as JSON or XML
+- Add, search, complete and report on items
+- Link shared items to notes without duplicating a note-item pair
+- Save and load notes, items and their links as JSON or XML
 - Look up notes by ID in the service
 - Count total, active and archived notes, and count by category or priority in the service
 
@@ -62,8 +64,11 @@ When the app starts, a menu is shown. Enter the number for the action you want:
 6. Save notes
 7. Load notes
 8. Search note contents
+9. Item menu
+10. Add an item to a note
+11. View items for a note
 
-Enter `0` to exit. When adding or updating a note, pick a priority from 1–5 and a category from Home, College, Work, Social, or Hobbies. Enter tags as a comma-separated list. Older saved notes load with `TODO` and empty tags. Saving writes `notes.json` in the working directory. Loading replaces the current list with the saved notes and preserves their IDs. To use XML, change the service setup in `Main.kt` to `NoteService(XMLSerializer(File("notes.xml")))`.
+Enter `0` to exit. When adding or updating a note, pick a priority from 1–5 and a category from Home, College, Work, Social, or Hobbies. Enter tags as a comma-separated list. Older saved notes load with `TODO` and empty tags. Saving writes `notes.json`, `items.json` and `note-items.json` in the working directory. Loading restores all three collections and preserves their IDs and links. Copies from earlier labs that have only a notes file still load. To use XML, change `NotesFormat.JSON` to `NotesFormat.XML` in `Main.kt`. Each link stores a note ID and an item ID. A shared item has one completion status across all its notes.
 
 ## Project Structure
 

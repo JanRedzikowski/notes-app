@@ -43,3 +43,12 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+# Local Notes App saves
+/notes.json
+/items.json
+/note-items.json
+/notes.xml
+/items.xml
+/note-items.xml
+/.notes-save-*/
