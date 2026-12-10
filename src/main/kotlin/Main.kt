@@ -33,6 +33,7 @@ fun mainMenu(): Int{
          > |   5) Archive a note            |
          > |   6) Save notes                |
          > |   7) Load notes                |
+         > |   8) Search note contents      |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -53,6 +54,7 @@ fun runMenu(){
             5 -> archiveNote()
             6 -> save()
             7 -> load()
+            8 -> searchNotes()
             0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
@@ -166,5 +168,16 @@ fun load() {
         println("Notes loaded")
     } catch (error: Exception) {
         System.err.println("Could not load notes: ${error.message}")
+    }
+}
+
+fun searchNotes() {
+    print("Search title or body: ")
+    val query = readlnOrNull()?.trim().orEmpty()
+    val results = if (query.isBlank()) emptyList() else noteService.searchNotesByContent(query)
+    if (results.isEmpty()) {
+        println("No notes found")
+    } else {
+        printNotes(results)
     }
 }

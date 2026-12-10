@@ -76,6 +76,12 @@ class NoteService(private val serializer: Serializer? = null) {
     fun getNotesByPriority(priority: Int): List<Note> =
         notes.stream().filter { it.priority == priority }.toList()
 
+    fun searchNotesByContent(content: String): List<Note> =
+        notes.stream().filter { note ->
+            note.title.contains(content, ignoreCase = true) ||
+                note.body.contains(content, ignoreCase = true)
+        }.toList()
+
     fun store() {
         checkNotNull(serializer) { "No serializer configured" }.write(notes.toTypedArray())
     }

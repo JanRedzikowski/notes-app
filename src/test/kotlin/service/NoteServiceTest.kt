@@ -273,4 +273,30 @@ class NoteServiceTest {
             assertFalse(populated.archiveNote(1))
         }
     }
+
+    @Nested
+    inner class SearchMethods {
+        @Test
+        fun `search finds a case insensitive title substring`() {
+            assertEquals(listOf(1), populated.searchNotesByContent("eCoN").map { it.id })
+        }
+
+        @Test
+        fun `search finds a body substring in active and archived notes`() {
+            populated.archiveNote(2)
+            assertEquals(listOf(0, 1, 2, 3), populated.searchNotesByContent("boD").map { it.id })
+        }
+
+        @Test
+        fun `search returns a note once when title and body both match`() {
+            empty.addNote(Note(title = "Kotlin tips", body = "Practice Kotlin"))
+            assertEquals(1, empty.searchNotesByContent("Kotlin").size)
+        }
+
+        @Test
+        fun `search returns no results when missing or empty`() {
+            assertTrue(populated.searchNotesByContent("missing").isEmpty())
+            assertTrue(empty.searchNotesByContent("Title").isEmpty())
+        }
+    }
 }
