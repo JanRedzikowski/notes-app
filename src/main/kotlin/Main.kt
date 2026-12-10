@@ -5,6 +5,11 @@ import ie.setu.persistence.JSONSerializer
 import ie.setu.persistence.XMLSerializer
 import java.io.File
 import ie.setu.service.NoteService
+import ie.setu.utils.noteCategories
+import ie.setu.utils.parseCategory
+import ie.setu.utils.parsePriority
+import ie.setu.utils.parseStatus
+import ie.setu.utils.parseTags
 import ie.setu.utils.readNextInt
 import io.github.oshai.kotlinlogging.KotlinLogging
 
@@ -68,13 +73,16 @@ fun addNote(){
     print("Body: ")
     val body = readlnOrNull() ?: ""
 
-    val priority = readNextInt("Priority (1-5): ")
-
-    print("Category: ")
-    val category = readlnOrNull() ?: ""
+    val priority = readValidated("Priority (1-5): ", ::parsePriority) ?: return
+    val category = readValidated("Category (${noteCategories.joinToString()}): ") {
+        parseCategory(it)
+    } ?: return
+    val status = readValidated("Status (TODO, DOING, DONE): ", ::parseStatus) ?: return
+    print("Tags (comma-separated, optional): ")
+    val tags = parseTags(readlnOrNull() ?: return)
 
     noteService.addNote(
-        Note(0, title, body, priority, category, false)
+        Note(0, title, body, priority, category, false, status, tags)
     )
 }
 
@@ -129,14 +137,17 @@ fun updateNote() {
     print("Body: ")
     val body = readlnOrNull() ?: ""
 
-    val priority = readNextInt("Priority (1-5): ")
-
-    print("Category: ")
-    val category = readlnOrNull() ?: ""
+    val priority = readValidated("Priority (1-5): ", ::parsePriority) ?: return
+    val category = readValidated("Category (${noteCategories.joinToString()}): ") {
+        parseCategory(it)
+    } ?: return
+    val status = readValidated("Status (TODO, DOING, DONE): ", ::parseStatus) ?: return
+    print("Tags (comma-separated, optional): ")
+    val tags = parseTags(readlnOrNull() ?: return)
 
     print("Is archived (y/n): ")
     val archived = readlnOrNull()?.trim()?.lowercase() in listOf("y", "yes", "true")
-    val updated = Note(id, title, body, priority, category, archived)
+    val updated = Note(id, title, body, priority, category, archived, status, tags)
     println(if (noteService.updateNote(id, updated)) "Updated" else "Not found")
 }
 
@@ -179,5 +190,15 @@ fun searchNotes() {
         println("No notes found")
     } else {
         printNotes(results)
+    }
+}
+
+private fun <T : Any> readValidated(prompt: String, parse: (String) -> T?): T? {
+    while (true) {
+        print(prompt)
+        val input = readlnOrNull() ?: return null
+        val value = parse(input)
+        if (value != null) return value
+        println("Invalid value. Please try again.")
     }
 }
