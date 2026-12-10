@@ -4,18 +4,20 @@ import ie.setu.model.NoteItem
 
 class NoteItemService(
     private val notes: NoteService,
-    private val items: ItemService
+    private val items: ItemService,
 ) {
     private val noteItems = ArrayList<NoteItem>()
 
-    fun addItemToNote(noteId: Int, itemId: Int): Boolean {
+    fun addItemToNote(
+        noteId: Int,
+        itemId: Int,
+    ): Boolean {
         val link = NoteItem(noteId, itemId)
         if (!referencesExist(link) || link in noteItems) return false
         return noteItems.add(link)
     }
 
-    fun getItemIdsForNote(noteId: Int): List<Int> =
-        noteItems.filter { it.noteId == noteId }.map { it.itemId }
+    fun getItemIdsForNote(noteId: Int): List<Int> = noteItems.filter { it.noteId == noteId }.map { it.itemId }
 
     fun removeLinksForNote(noteId: Int) {
         noteItems.removeIf { it.noteId == noteId }

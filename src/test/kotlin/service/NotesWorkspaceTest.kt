@@ -5,7 +5,10 @@ import ie.setu.model.Note
 import ie.setu.service.NoteService
 import ie.setu.service.NotesFormat
 import ie.setu.service.NotesWorkspace
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
@@ -63,7 +66,13 @@ class NotesWorkspaceTest {
         assertTrue(restored.items.getItems().isEmpty())
         assertTrue(restored.noteItems.getItemIdsForNote(0).isEmpty())
         restored.store()
-        assertTrue(restored.load().items.getItems().isEmpty())
+        assertTrue(
+            restored
+                .load()
+                .items
+                .getItems()
+                .isEmpty(),
+        )
     }
 
     @ParameterizedTest

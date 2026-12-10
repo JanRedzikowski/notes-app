@@ -10,18 +10,23 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 
-enum class NotesFormat(val extension: String) {
-    JSON("json"), XML("xml");
+enum class NotesFormat(
+    val extension: String,
+) {
+    JSON("json"),
+    XML("xml"),
+    ;
 
-    fun serializer(file: File): Serializer = when (this) {
-        JSON -> JSONSerializer(file)
-        XML -> XMLSerializer(file)
-    }
+    fun serializer(file: File): Serializer =
+        when (this) {
+            JSON -> JSONSerializer(file)
+            XML -> XMLSerializer(file)
+        }
 }
 
 class NotesWorkspace(
     private val directory: File,
-    private val format: NotesFormat
+    private val format: NotesFormat,
 ) {
     val notes = NoteService(format.serializer(file("notes")))
     val items = ItemService()
@@ -34,11 +39,12 @@ class NotesWorkspace(
     }
 
     fun store() {
-        val data = linkedMapOf(
-            file("notes") to notes.getNotes().toTypedArray(),
-            file("items") to items.getItems().toTypedArray(),
-            file("note-items") to noteItems.getLinks().toTypedArray()
-        )
+        val data =
+            linkedMapOf(
+                file("notes") to notes.getNotes().toTypedArray(),
+                file("items") to items.getItems().toTypedArray(),
+                file("note-items") to noteItems.getLinks().toTypedArray(),
+            )
         val stagedDirectory = Files.createTempDirectory(directory.toPath(), ".notes-save-").toFile()
         val replaced = mutableListOf<File>()
         try {
@@ -84,7 +90,10 @@ class NotesWorkspace(
 
     private fun file(name: String): File = File(directory, "$name.${format.extension}")
 
-    private fun move(source: File, target: File) {
+    private fun move(
+        source: File,
+        target: File,
+    ) {
         Files.move(source.toPath(), target.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
     }
 }

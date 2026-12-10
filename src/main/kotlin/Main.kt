@@ -2,7 +2,6 @@ package ie.setu
 
 import ie.setu.model.Item
 import ie.setu.model.Note
-import java.io.File
 import ie.setu.service.NotesFormat
 import ie.setu.service.NotesWorkspace
 import ie.setu.utils.noteCategories
@@ -12,7 +11,7 @@ import ie.setu.utils.parseStatus
 import ie.setu.utils.parseTags
 import ie.setu.utils.readNextInt
 import io.github.oshai.kotlinlogging.KotlinLogging
-
+import java.io.File
 
 private var workspace = NotesWorkspace(File("."), NotesFormat.JSON)
 private val noteService get() = workspace.notes
@@ -20,15 +19,15 @@ private val itemService get() = workspace.items
 
 private val logger = KotlinLogging.logger {}
 
-
-fun main(){
-    logger.info {"Notes App Started"}
+fun main() {
+    logger.info { "Notes App Started" }
     runMenu()
-    logger.info {"Notes App Stopped"}
+    logger.info { "Notes App Stopped" }
 }
 
-fun mainMenu(): Int{
-    print("""
+fun mainMenu(): Int {
+    print(
+        """
         > ----------------------------------
          > |        NOTE KEEPER APP         |
          > ----------------------------------
@@ -48,15 +47,16 @@ fun mainMenu(): Int{
          > |   0) Exit                      |
          > ----------------------------------
          
-    """.trimIndent())
+        """.trimIndent(),
+    )
     return readNextInt("==>>") ?: -1
 }
 
-fun runMenu(){
-    var input : Int
+fun runMenu() {
+    var input: Int
     do {
         input = mainMenu()
-        when(input) {
+        when (input) {
             1 -> addNote()
             2 -> listMenu()
             3 -> updateNote()
@@ -74,7 +74,7 @@ fun runMenu(){
     } while (input != 0)
 }
 
-fun addNote(){
+fun addNote() {
     print("Title: ")
     val title = readlnOrNull() ?: ""
 
@@ -82,38 +82,59 @@ fun addNote(){
     val body = readlnOrNull() ?: ""
 
     val priority = readValidated("Priority (1-5): ", ::parsePriority) ?: return
-    val category = readValidated("Category (${noteCategories.joinToString()}): ") {
-        parseCategory(it)
-    } ?: return
+    val category =
+        readValidated("Category (${noteCategories.joinToString()}): ") {
+            parseCategory(it)
+        } ?: return
     val status = readValidated("Status (TODO, DOING, DONE): ", ::parseStatus) ?: return
     print("Tags (comma-separated, optional): ")
     val tags = parseTags(readlnOrNull() ?: return)
 
     noteService.addNote(
-        Note(0, title, body, priority, category, false, status, tags)
+        Note(0, title, body, priority, category, false, status, tags),
     )
 }
 
 fun listMenu() {
-    println("""
+    println(
+        """
         1) List all notes
         2) List active notes
         3) List archived notes
         4) List notes by category
         5) List notes by priority
         0) Back
-    """.trimIndent())
+        """.trimIndent(),
+    )
     when (readNextInt("Report: ")) {
-        1 -> printNotes(noteService.getNotes())
-        2 -> printNotes(noteService.getActiveNotes())
-        3 -> printNotes(noteService.getArchivedNotes())
+        1 -> {
+            printNotes(noteService.getNotes())
+        }
+
+        2 -> {
+            printNotes(noteService.getActiveNotes())
+        }
+
+        3 -> {
+            printNotes(noteService.getArchivedNotes())
+        }
+
         4 -> {
             print("Category: ")
             printNotes(noteService.getNotesByCategory(readln().trim()))
         }
-        5 -> printNotes(noteService.getNotesByPriority(readNextInt("Priority: ")))
-        0 -> return
-        else -> println("Invalid option")
+
+        5 -> {
+            printNotes(noteService.getNotesByPriority(readNextInt("Priority: ")))
+        }
+
+        0 -> {
+            return
+        }
+
+        else -> {
+            println("Invalid option")
+        }
     }
 }
 
@@ -146,9 +167,10 @@ fun updateNote() {
     val body = readlnOrNull() ?: ""
 
     val priority = readValidated("Priority (1-5): ", ::parsePriority) ?: return
-    val category = readValidated("Category (${noteCategories.joinToString()}): ") {
-        parseCategory(it)
-    } ?: return
+    val category =
+        readValidated("Category (${noteCategories.joinToString()}): ") {
+            parseCategory(it)
+        } ?: return
     val status = readValidated("Status (TODO, DOING, DONE): ", ::parseStatus) ?: return
     print("Tags (comma-separated, optional): ")
     val tags = parseTags(readlnOrNull() ?: return)
@@ -201,7 +223,10 @@ fun searchNotes() {
     }
 }
 
-private fun <T : Any> readValidated(prompt: String, parse: (String) -> T?): T? {
+private fun <T : Any> readValidated(
+    prompt: String,
+    parse: (String) -> T?,
+): T? {
     while (true) {
         print(prompt)
         val input = readlnOrNull() ?: return null
@@ -213,7 +238,8 @@ private fun <T : Any> readValidated(prompt: String, parse: (String) -> T?): T? {
 
 fun itemMenu() {
     while (true) {
-        println("""
+        println(
+            """
             ITEM MENU
             1) Add an item
             2) List all items
@@ -221,7 +247,8 @@ fun itemMenu() {
             4) Item report
             5) Complete an item
             0) Back
-        """.trimIndent())
+            """.trimIndent(),
+        )
         when (readNextInt("Item option: ")) {
             1 -> {
                 print("Description: ")
@@ -233,25 +260,40 @@ fun itemMenu() {
                     println("Added item ${item.id}")
                 }
             }
-            2 -> printItems(itemService.getItems())
+
+            2 -> {
+                printItems(itemService.getItems())
+            }
+
             3 -> {
                 print("Search description: ")
                 val query = readlnOrNull()?.trim() ?: return
-                if (query.isBlank()) println("Enter a search term")
-                else printItems(itemService.searchItemsByDescription(query))
+                if (query.isBlank()) {
+                    println("Enter a search term")
+                } else {
+                    printItems(itemService.searchItemsByDescription(query))
+                }
             }
+
             4 -> {
                 println("ITEM REPORT")
                 println("Total Items: ${itemService.numberOfItems()}")
                 println("Completed Items: ${itemService.numberOfCompletedItems()}")
                 println("Incomplete Items: ${itemService.numberOfIncompleteItems()}")
             }
+
             5 -> {
                 val id = readNextInt("Item ID: ")
                 println(if (itemService.completeItem(id)) "Item completed" else "Item missing or already completed")
             }
-            0 -> return
-            else -> println("Invalid option")
+
+            0 -> {
+                return
+            }
+
+            else -> {
+                println("Invalid option")
+            }
         }
     }
 }

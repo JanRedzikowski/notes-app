@@ -6,7 +6,9 @@ import ie.setu.persistence.JSONSerializer
 import ie.setu.persistence.Serializer
 import ie.setu.persistence.XMLSerializer
 import ie.setu.service.NoteService
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
@@ -74,8 +76,11 @@ class NotePersistenceTest {
     fun `v3 notes load with default status and tags`(format: String) {
         val file = directory.resolve("notes.$format").toFile()
         file.writeText(
-            if (format == "json") """[{"id":7,"title":"Old note","body":"Body","priority":1,"category":"Home","archived":false}]"""
-            else """<Notes><item><id>7</id><title>Old note</title><body>Body</body><priority>1</priority><category>Home</category><archived>false</archived></item></Notes>"""
+            if (format == "json") {
+                """[{"id":7,"title":"Old note","body":"Body","priority":1,"category":"Home","archived":false}]"""
+            } else {
+                """<Notes><item><id>7</id><title>Old note</title><body>Body</body><priority>1</priority><category>Home</category><archived>false</archived></item></Notes>"""
+            },
         )
         val loaded = NoteService(serializer(format))
         loaded.load()

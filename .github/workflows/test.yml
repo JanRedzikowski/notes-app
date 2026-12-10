@@ -12,7 +12,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: bash ./gradlew test --no-daemon
+      - name: Build, test, lint, and generate documentation
+        run: |
+          bash ./gradlew clean --no-daemon
+          test ! -d build
+          bash ./gradlew assemble check javadoc dokkaGeneratePublicationHtml --no-daemon
+          test -f build/reports/tests/test/index.html
+          test -f build/reports/jacoco/test/html/index.html
+          test -f build/dokka/html/index.html
+      - name: Check the standalone JAR
+        run: |
+          output=$(printf '0\n' | java -jar build/libs/notes-app-1.0.jar)
+          grep -F 'NOTE KEEPER APP' <<< "$output"
+          grep -F 'Exiting App' <<< "$output"
       - name: Check the console search
         run: |
           bash ./gradlew installDist --no-daemon
@@ -34,3 +46,30 @@ jobs:
           grep -F 'Weekly Tasks' <<< "$second"
           grep -F 'Complete JUnit tests' <<< "$second"
           if grep -F 'Write README' <<< "$second"; then exit 1; fi
+      - name: Summarise tests and coverage
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+
+          totals = dict.fromkeys(('tests', 'failures', 'errors', 'skipped'), 0)
+          for file in Path('build/test-results/test').glob('TEST-*.xml'):
+              suite = ET.parse(file).getroot()
+              for key in totals:
+                  totals[key] += int(suite.get(key, 0))
+          print(totals)
+          assert totals['tests'] > 0
+          coverage = ET.parse('build/reports/jacoco/test/jacocoTestReport.xml').getroot()
+          for cls in coverage.findall('./package/class'):
+              lines = cls.find("counter[@type='LINE']")
+              if lines is not None:
+                  print(cls.attrib['name'], lines.attrib)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notes-app-gradle-lab
+          path: |
+            build/libs/notes-app-1.0.jar
+            build/dokka/html/
+            build/reports/
+            build/test-results/test/TEST-*.xml
