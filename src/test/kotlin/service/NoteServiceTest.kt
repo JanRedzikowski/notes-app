@@ -204,6 +204,28 @@ class NoteServiceTest {
     @Nested
     inner class CountNotes {
         @Test
+        fun `a populated service starts with every note active`() {
+            assertEquals(4, populated.numberOfNotes())
+            assertEquals(4, populated.numberOfActiveNotes())
+            assertEquals(0, populated.numberOfArchivedNotes())
+        }
+
+        @Test
+        fun `archiving every note leaves zero active notes`() {
+            for (note in populated.getNotes()) {
+                populated.archiveNote(note.id)
+            }
+            assertEquals(0, populated.numberOfActiveNotes())
+            assertEquals(4, populated.numberOfArchivedNotes())
+        }
+
+        @Test
+        fun `category counts retain exact case matching`() {
+            assertEquals(1, populated.numberOfNotesByCategory("Home"))
+            assertEquals(0, populated.numberOfNotesByCategory("home"))
+        }
+
+        @Test
         fun `empty counts are zero`() {
             assertEquals(0, empty.numberOfNotes())
             assertEquals(0, empty.numberOfActiveNotes())
