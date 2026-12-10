@@ -55,4 +55,17 @@ class NoteServiceTest {
             assertEquals(listOf(0, 1, 2, 3), populated.getNotes().map { it.id })
         }
     }
+
+    @Nested
+    inner class GetNotes {
+        @Test
+        fun `an empty service returns an empty list`() {
+            assertTrue(empty.getNotes().isEmpty())
+        }
+
+        @Test
+        fun `a populated service returns all notes`() {
+            assertEquals(listOf(0, 1, 2, 3), populated.getNotes().map { it.id })
+        }
+    }
 }
