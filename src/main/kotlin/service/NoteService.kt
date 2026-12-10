@@ -53,34 +53,34 @@ class NoteService(private val serializer: Serializer? = null) {
     }
 
     fun numberOfActiveNotes(): Int =
-        notes.stream().filter { !it.isArchived }.count().toInt()
+        notes.count { !it.isArchived }
 
     fun numberOfArchivedNotes(): Int =
-        notes.stream().filter { it.isArchived }.count().toInt()
+        notes.count { it.isArchived }
 
     fun numberOfNotesByCategory(category: String): Int =
-        notes.stream().filter { it.category == category }.count().toInt()
+        notes.count { it.category == category }
 
     fun numberOfNotesByPriority(priority: Int): Int =
-        notes.stream().filter { it.priority == priority }.count().toInt()
+        notes.count { it.priority == priority }
 
     fun getActiveNotes(): List<Note> =
-        notes.stream().filter { !it.isArchived }.toList()
+        notes.filter { !it.isArchived }
 
     fun getNotesByCategory(category: String): List<Note> =
-        notes.stream().filter { it.category.equals(category, ignoreCase = true) }.toList()
+        notes.filter { it.category.equals(category, ignoreCase = true) }
 
     fun getArchivedNotes(): List<Note> =
-        notes.stream().filter { it.isArchived }.toList()
+        notes.filter { it.isArchived }
 
     fun getNotesByPriority(priority: Int): List<Note> =
-        notes.stream().filter { it.priority == priority }.toList()
+        notes.filter { it.priority == priority }
 
     fun searchNotesByContent(content: String): List<Note> =
-        notes.stream().filter { note ->
+        notes.filter { note ->
             note.title.contains(content, ignoreCase = true) ||
                 note.body.contains(content, ignoreCase = true)
-        }.toList()
+        }
 
     fun store() {
         checkNotNull(serializer) { "No serializer configured" }.write(notes.toTypedArray())
