@@ -1,4 +1,5 @@
 plugins {
+    application
     kotlin("jvm") version "2.3.0"
 }
 
@@ -31,4 +32,8 @@ kotlin {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+application {
+    mainClass.set("ie.setu.MainKt")
 }

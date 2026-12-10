@@ -13,3 +13,10 @@ jobs:
           distribution: temurin
           java-version: '25'
       - run: bash ./gradlew test --no-daemon
+      - name: Check the console search
+        run: |
+          bash ./gradlew installDist --no-daemon
+          output=$(printf '%s\n' 1 'Kotlin notes' 'Lambda exercises' 3 College TODO 'exam' 8 kotlin 8 missing 0 | bash build/install/notes-app/bin/notes-app)
+          grep -F 'Notes found: 1' <<< "$output"
+          grep -F 'Title: Kotlin notes' <<< "$output"
+          grep -F 'No notes found' <<< "$output"
