@@ -52,45 +52,17 @@ class NoteService(private val serializer: Serializer? = null) {
         return false
     }
 
-    fun numberOfActiveNotes(): Int {
-        var count = 0
-        for (note in notes) {
-            if (!note.isArchived) {
-                count++
-            }
-        }
-        return count
-    }
+    fun numberOfActiveNotes(): Int =
+        notes.stream().filter { !it.isArchived }.count().toInt()
 
-    fun numberOfArchivedNotes(): Int {
-        var count = 0
-        for (note in notes) {
-            if (note.isArchived) {
-                count++
-            }
-        }
-        return count
-    }
+    fun numberOfArchivedNotes(): Int =
+        notes.stream().filter { it.isArchived }.count().toInt()
 
-    fun numberOfNotesByCategory(category: String): Int {
-        var count = 0
-        for (note in notes) {
-            if (note.category == category) {
-                count++
-            }
-        }
-        return count
-    }
+    fun numberOfNotesByCategory(category: String): Int =
+        notes.stream().filter { it.category == category }.count().toInt()
 
-    fun numberOfNotesByPriority(priority: Int): Int {
-        var count = 0
-        for (note in notes) {
-            if (note.priority == priority) {
-                count++
-            }
-        }
-        return count
-    }
+    fun numberOfNotesByPriority(priority: Int): Int =
+        notes.stream().filter { it.priority == priority }.count().toInt()
 
     fun getActiveNotes(): List<Note> {
         val result = ArrayList<Note>()
