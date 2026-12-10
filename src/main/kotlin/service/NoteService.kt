@@ -2,11 +2,17 @@ package ie.setu.service
 
 import ie.setu.model.Note
 
-class NoteService {
+import ie.setu.persistence.Serializer
 
-    private val notes = ArrayList<Note>()
-    private var lastId = 0
-    private fun getId(): Int = lastId++
+class NoteService(private val serializer: Serializer? = null) {
+
+    private var notes = ArrayList<Note>()
+    private var nextId = 0L
+
+    private fun getId(): Int {
+        check(nextId <= Int.MAX_VALUE) { "No note IDs are available" }
+        return nextId++.toInt()
+    }
 
     fun addNote(note: Note) {
         note.id = getId()
@@ -124,5 +130,20 @@ class NoteService {
             }
         }
         return result
+    }
+
+    fun store() {
+        checkNotNull(serializer) { "No serializer configured" }.write(notes.toTypedArray())
+    }
+
+    fun load() {
+        val loaded = checkNotNull(serializer) { "No serializer configured" }
+            .read(Array<Note>::class.java)
+        val ids = HashSet<Int>()
+        for (note in loaded) {
+            require(note.id >= 0 && ids.add(note.id)) { "Invalid or duplicate note ID: ${note.id}" }
+        }
+        nextId = maxOf(nextId, (ids.maxOrNull() ?: -1).toLong() + 1)
+        notes = loaded.toCollection(ArrayList())
     }
 }
